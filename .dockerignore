@@ -1,0 +1,6 @@
+.git
+bin
+dist
+*.ksplit_[0-9][0-9][0-9]
+*.ksplit_[0-9][0-9][0-9]_sha
+*.ksplit_joining

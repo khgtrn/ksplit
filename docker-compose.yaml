@@ -1,0 +1,31 @@
+services:
+  ksplit:
+    container_name: ksplit
+    image: ksplit
+    build:
+      context: .
+    working_dir: /workspace
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      XDG_RUNTIME_DIR: /tmp/runtime-root
+    volumes:
+      - .:/workspace
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    # Keep the development container alive. Run Go commands manually with
+    # `docker compose exec ksplit ...`.
+    command: ["sleep", "infinity"]
+    init: true
+    stdin_open: true
+    tty: true
+    networks:
+      - ksplit
+
+networks:
+  ksplit:
+    name: ksplit
+
+volumes:
+  go-mod-cache:
+  go-build-cache:
