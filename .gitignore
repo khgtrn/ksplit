@@ -1,3 +1,5 @@
 .vscode
 .devcontainer
 .env
+bin/
+packaging/linux/.cache/

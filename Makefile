@@ -1,6 +1,6 @@
 include .env
 
-.PHONY: bash deps run test build build-linux build-windows
+.PHONY: bash deps run test build build-linux build-windows build-appimage
 
 up:
 	@docker compose up -d
@@ -15,27 +15,30 @@ bash:
 deps:
 	@docker compose exec $(APP_NAME) go mod tidy
 
-run: deps
+run:
 	@docker compose exec $(APP_NAME) go run .
 
-test: deps
+test:
 	@docker compose exec $(APP_NAME) go test ./...
 
-build: build-linux build-windows
+build: build-linux build-windows build-appimage
 
-build-linux: deps
+build-linux:
 	@docker compose exec \
 		-e CGO_ENABLED=1 \
 		-e GOOS=linux \
 		-e GOARCH=amd64 \
 		$(APP_NAME) go build -trimpath -ldflags="-s -w" \
-		-o bin/$(APP_NAME)-linux-amd64-v$(VERSION) .
+		-o bin/$(APP_NAME)-v$(VERSION)-linux-amd64 .
 
-build-windows: deps
+build-windows:
 	@docker compose exec \
 		-e CGO_ENABLED=1 \
 		-e CC=x86_64-w64-mingw32-gcc \
 		-e GOOS=windows \
 		-e GOARCH=amd64 \
 		$(APP_NAME) go build -trimpath -ldflags="-H windowsgui -s -w" \
-		-o bin/$(APP_NAME)-windows-amd64-v$(VERSION).exe .
+		-o bin/$(APP_NAME)-v$(VERSION)-windows-amd64.exe .
+
+build-appimage:
+	@docker compose exec -e VERSION=$(VERSION) $(APP_NAME) packaging/linux/build-appimage.sh

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KSplit
+Name[vi]=KSplit
+Comment=Split and join binary files with SHA-256 verification
+Comment[vi]=Cắt và ghép tệp nhị phân, kèm xác thực SHA-256
+Exec=ksplit
+Icon=ksplit
+Terminal=false
+Categories=Utility;FileTools;
+StartupWMClass=KSplit

@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"math"
 	"path/filepath"
@@ -21,6 +22,13 @@ import (
 )
 
 const defaultChunkSize = "100"
+
+// Kept at 64x64: on this X11/libX11 stack, setting a _NET_WM_ICON property
+// built from a larger source image (128x128 and up) silently fails to reach
+// the window manager, while the same code path works reliably at this size.
+//
+//go:embed img/ksplit-64.png
+var iconPNG []byte
 
 type operationUI struct {
 	progress *widget.ProgressBar
@@ -65,9 +73,19 @@ func (s *localizedStatus) Refresh() {
 
 func main() {
 	application := app.NewWithID("io.ksplit.desktop")
-	application.Settings().SetTheme(theme.DefaultTheme())
+	application.SetIcon(fyne.NewStaticResource("ksplit.png", iconPNG))
+	application.Settings().SetTheme(theme.LightTheme())
 	translator := i18n.New(i18n.Vietnamese)
-	window := application.NewWindow(translator.T(i18n.WindowTitle))
+	// On X11, GLFW derives the WM_CLASS property (what many docks/taskbars use
+	// to label a running app, separately from the window title) from whatever
+	// title the window currently holds at the moment the native window is
+	// actually created — which happens lazily, on the first Show(), not on
+	// NewWindow(). WM_CLASS is always stored as a plain Latin-1 STRING with no
+	// UTF-8 support, so it must stay ASCII: keep the window titled "KSplit"
+	// until after Show() creates the native window, then switch to the
+	// localized title. SetTitle only updates WM_NAME/_NET_WM_NAME (the
+	// titlebar) on an already-created window; it never touches WM_CLASS.
+	window := application.NewWindow("KSplit")
 	window.Resize(fyne.NewSize(680, 430))
 
 	splitPath := widget.NewEntry()
@@ -169,6 +187,27 @@ func main() {
 	tabs := container.NewAppTabs(splitTab, mergeTab)
 	tabs.SetTabLocation(container.TabLocationTop)
 
+	darkMode := false
+	themeButton := widget.NewButtonWithIcon("", theme.ColorPaletteIcon(), nil)
+	themeButton.Importance = widget.LowImportance
+	refreshThemeButton := func() {
+		if darkMode {
+			themeButton.SetText("Light")
+		} else {
+			themeButton.SetText("Dark")
+		}
+	}
+	refreshThemeButton()
+	themeButton.OnTapped = func() {
+		darkMode = !darkMode
+		if darkMode {
+			application.Settings().SetTheme(theme.DarkTheme())
+		} else {
+			application.Settings().SetTheme(theme.LightTheme())
+		}
+		refreshThemeButton()
+	}
+
 	languageButton := widget.NewButtonWithIcon("EN", theme.ViewRefreshIcon(), nil)
 	languageButton.Importance = widget.LowImportance
 	refreshLanguage := func() {
@@ -201,7 +240,7 @@ func main() {
 		refreshLanguage()
 	}
 	languageOverlay := container.NewVBox(
-		container.NewHBox(layout.NewSpacer(), languageButton),
+		container.NewHBox(layout.NewSpacer(), themeButton, languageButton),
 		layout.NewSpacer(),
 	)
 	window.SetContent(container.NewStack(tabs, languageOverlay))
@@ -220,7 +259,12 @@ func main() {
 		tabs.Select(splitTab)
 	})
 
-	window.ShowAndRun()
+	// Equivalent to window.ShowAndRun(), but with the localized title applied
+	// only after Show() has created the native window and locked in the
+	// ASCII WM_CLASS above.
+	window.Show()
+	window.SetTitle(translator.T(i18n.WindowTitle))
+	application.Run()
 }
 
 func padded(objects ...fyne.CanvasObject) fyne.CanvasObject {

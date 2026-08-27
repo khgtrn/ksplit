@@ -3,6 +3,8 @@ FROM golang:1.26.5-bookworm
 # Native dependencies required to compile and run a Fyne desktop application.
 RUN apt update \
     && apt install -y --no-install-recommends \
+        curl \
+        file \
         gcc \
         libgl1-mesa-dev \
         libx11-dev \

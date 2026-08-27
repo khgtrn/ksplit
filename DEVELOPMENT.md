@@ -41,10 +41,15 @@ make test            # go test ./...
 make build            # build both Linux & Windows binaries into bin/
 make build-linux      # build the Linux binary only
 make build-windows    # build the Windows binary (.exe) only
+make build-appimage   # package the Linux binary as a self-contained AppImage
 make bash             # open a shell inside the container for manual steps
 ```
 
-Built binaries are placed at `bin/ksplit-linux-amd64-v<VERSION>` and `bin/ksplit-windows-amd64-v<VERSION>.exe`.
+Built binaries are placed at `bin/ksplit-v<VERSION>-linux-amd64`, `bin/ksplit-v<VERSION>-windows-amd64.exe`, and `bin/ksplit-v<VERSION>-x86_64.AppImage`.
+
+`make build-appimage` depends on `build-linux` and runs [packaging/linux/build-appimage.sh](packaging/linux/build-appimage.sh) inside the container, which assembles an AppDir from the built binary, `img/ksplit.png`, and [packaging/linux/ksplit.desktop](packaging/linux/ksplit.desktop), then packages it with `appimagetool`. `appimagetool` is downloaded once into `packaging/linux/.cache/` (gitignored) and reused on later builds. It runs with `--appimage-extract-and-run` so it works without FUSE inside the container.
+
+`make build-windows` cross-compiles the OpenGL/GLFW cgo bindings through `mingw-w64` and can take several minutes on a clean cache — it is not stuck. Let it finish once; the `go-build-cache` Docker volume then makes later builds much faster. If you cancel it (Ctrl-C, closing the terminal), only the local `docker compose exec` client is killed — the `go build`/`gcc` processes keep running inside the long-lived dev container and will slow down every subsequent attempt. If a build ever seems to be taking far longer than before, run `docker compose restart ksplit` to clear any such leftover processes before retrying.
 
 ## Building manually (without Docker)
 

@@ -1,5 +1,7 @@
 # KSplit — Binary File Splitter & Joiner
 
+*__English__ | [Tiếng Việt](README.vi.md)*
+
 KSplit is a cross-platform desktop application (Windows, Linux) written in Go + [Fyne](https://fyne.io) for **splitting** a large file into several smaller parts and **joining** them back into the original file. All operations work purely on raw binary byte streams (no compression), with SHA-256 verification for every part to guarantee data integrity.
 
 ## Features
@@ -16,19 +18,36 @@ KSplit is a cross-platform desktop application (Windows, Linux) written in Go + 
 
 Prebuilt binaries are available in the [`bin/`](bin/) directory:
 
-- Linux: `bin/ksplit-linux-amd64-v1.0.0`
-- Windows: `bin/ksplit-windows-amd64-v1.0.0.exe`
+- Linux (plain binary): `bin/ksplit-v1.0.1-linux-amd64`
+- Linux (AppImage): `bin/ksplit-v1.0.1-x86_64.AppImage`
+- Windows: `bin/ksplit-v1.0.1-windows-amd64.exe`
 
 **Linux**
 
+The binary needs the execute permission before it can run:
+
 ```bash
-chmod +x ksplit-linux-amd64-v1.0.0
-./ksplit-linux-amd64-v1.0.0
+chmod +x ksplit-v1.0.1-linux-amd64
+./ksplit-v1.0.1-linux-amd64
 ```
+
+Running the binary directly like this works fine, but most docks/taskbars (e.g. GNOME Shell's dash) only show the real app icon for windows that match an installed `.desktop` entry — otherwise they fall back to a generic icon. Two ways to fix that:
+
+- **AppImage** (no install step): the `.AppImage` bundles its own `.desktop` entry and icon, so on a system with AppImage integration set up (e.g. [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher)) it registers the icon automatically the first time you run it. Without that integration it just behaves like the plain binary.
+  ```bash
+  chmod +x ksplit-v1.0.1-x86_64.AppImage
+  ./ksplit-v1.0.1-x86_64.AppImage
+  ```
+- **Install script** (works everywhere, no integration tool needed): registers the plain binary for the current user (installs to `~/.local/bin`, `~/.local/share/applications`, and the icon theme, no root needed):
+  ```bash
+  ./packaging/linux/install.sh
+  ```
 
 **Windows**
 
-Double-click `ksplit-windows-amd64-v1.0.0.exe` — no installation or extra dependencies required.
+Double-click `ksplit-v1.0.1-windows-amd64.exe` — no installation or extra dependencies required.
+
+Since the binary is not code-signed, Windows SmartScreen will show a **"Windows protected your PC"** warning the first time you run it. This is expected for an unsigned executable, not a sign of a compromised file. To proceed, click **More info**, then click **Run anyway**.
 
 ## File format
 
